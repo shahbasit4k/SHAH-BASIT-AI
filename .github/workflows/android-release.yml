@@ -1,0 +1,101 @@
+name: Myket Release APK (SHAH_BASIT_AI_RELEASE.apk)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'نسخه انتشار در GitHub Releases (مثال: v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-myket-apk:
+    name: Test, Sign & Publish SHAH_BASIT_AI_RELEASE.apk for Myket
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      - name: Run Lint and Unit / Robolectric Tests
+        run: ./gradlew :app:lintDebug :app:testDebugUnitTest --no-daemon
+
+      - name: Decode Release Keystore from GitHub Secret
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing KEYSTORE_BASE64, STORE_PASSWORD, or KEY_PASSWORD secret. Follow MYKET_RELEASE_GUIDE.md to create your signing keystore on your phone via Termux and save all 3 secrets in GitHub."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/my-upload-key.jks"
+
+      - name: Build Signed Release APK (Myket - No AAB)
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Prepare & Verify SHAH_BASIT_AI_RELEASE.apk
+        run: |
+          mkdir -p release_outputs
+          cp app/build/outputs/apk/release/app-release.apk release_outputs/SHAH_BASIT_AI_RELEASE.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose --print-certs release_outputs/SHAH_BASIT_AI_RELEASE.apk
+
+      - name: Remove temporary keystore from runner
+        if: always()
+        run: rm -f "${{ runner.temp }}/my-upload-key.jks"
+
+      - name: Upload SHAH_BASIT_AI_RELEASE.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHAH_BASIT_AI_RELEASE
+          path: release_outputs/SHAH_BASIT_AI_RELEASE.apk
+          retention-days: 30
+
+      - name: Determine Release Tag
+        id: tag
+        run: |
+          if [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            TAG="${{ github.event.inputs.release_tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v1.0.${{ github.run_number }}"
+          fi
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Direct Download in GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.release_tag }}
+          name: "SHAH BASIT AI — Myket Release (${{ steps.tag.outputs.release_tag }})"
+          body: |
+            فایل امضاشده **SHAH_BASIT_AI_RELEASE.apk** آماده دانلود مستقیم با گوشی و انتشار در فروشگاه مایکت است.
+          files: release_outputs/SHAH_BASIT_AI_RELEASE.apk

@@ -1,0 +1,6 @@
+{
+  "name": "SHAH BASIT AI",
+  "description": "Autonomous AI app builder and multi-agent software engineering platform with Gemini intelligence, voice conversations, image studio, and cloud project persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">SHAH BASIT AI</string>
+    <string name="app_subtitle">AUTONOMOUS APP BUILDER</string>
+    <string name="firebase_notice_title">حالت نمونه (نیازمند فعال‌سازی Firebase)</string>
+    <string name="firebase_notice_body">در حال حاضر پاسخ‌های هوش مصنوعی، گفت‌وگوی صوتی زنده، تولید تصویر و همگام‌سازی ابری به‌صورت نمونه محلی نمایش داده می‌شوند. برای اتصال واقعی به Gemini و Firestore، Firebase را فعال کنید.</string>
+    <string name="nav_builder">اپ‌ساز</string>
+    <string name="nav_chat">چت و استودیو</string>
+    <string name="nav_projects">پروژه‌ها</string>
+    <string name="nav_files">فایل‌ها</string>
+    <string name="nav_more">امکانات</string>
+    <string name="founder_name">عبدالباسط انصاری</string>
+    <string name="founder_father">عبدالله انصاری</string>
+    <string name="founder_ethnicity">ترکمن</string>
+    <string name="founder_location">ولایت کندز، افغانستان</string>
+    <string name="founder_title">بنیان‌گذار و سازنده SHAH BASIT AI</string>
+    <string name="founder_bio">عبدالباسط انصاری، فرزند عبدالله انصاری، جوانی کوشا و توانا از قوم ترکمن، باشنده ولایت کندز افغانستان است. او با علاقه به تکنولوژی، هوش مصنوعی، برنامه‌نویسی و امنیت سایبری در مسیر ساخت فناوری‌های نوین و ابزارهای هوشمند گام برداشته است.</string>
+    <string name="ai_identity_response">من SHAH BASIT AI هستم؛ توسط یک جوان کوشا و توانا به نام عبدالباسط انصاری، فرزند عبدالله انصاری، از قوم ترکمن و باشنده ولایت کندز افغانستان ساخته شده‌ام.</string>
+</resources>
